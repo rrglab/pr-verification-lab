@@ -25,9 +25,9 @@ class Blocked(Exception):
 
 def git(repo, *args):
     env = {"PATH": os.defpath, "LANG": "C", "GIT_CONFIG_NOSYSTEM": "1",
-           "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_TERMINAL_PROMPT": "0"}
+           "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_TERMINAL_PROMPT": "0", "GIT_NO_LAZY_FETCH": "1"}
     return subprocess.run(
-        ["git", "--no-replace-objects", "-C", str(repo), *args],
+        ["git", "--no-replace-objects", "-c", "protocol.allow=never", "-C", str(repo), *args],
         env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         check=True, timeout=30,
     ).stdout
@@ -104,7 +104,7 @@ def verify(repo, sha, profile, timeout, trusted):
     start = time.monotonic()
     receipt = {"schema": "rrglab.quality-receipt.v1", "target_sha": sha if SHA.fullmatch(sha) else None,
                "profile": profile, "result": "BLOCKED", "exit_code": None,
-               "source_uploaded": False, "raw_output_disclosed": False,
+               "verifier_uploaded_source": False, "verifier_disclosed_raw_output": False,
                "execution_boundary": "trusted_local_code_not_sandboxed", "network_isolation": False}
     try:
         if not trusted:
@@ -134,9 +134,15 @@ def verify(repo, sha, profile, timeout, trusted):
                 try:
                     code = process.wait(timeout=timeout)
                 except subprocess.TimeoutExpired:
-                    os.killpg(process.pid, signal.SIGKILL)
-                    process.wait()
                     raise Blocked("TEST_TIMEOUT") from None
+                finally:
+                    # Stop descendants remaining in the runner's process group.
+                    # This is cleanup, not containment of adversarial code.
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    process.wait()
                 output.seek(0)
                 digest = hashlib.sha256()
                 tail = b""
