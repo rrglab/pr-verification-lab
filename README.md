@@ -21,3 +21,20 @@ CodeRabbit can review public PRs independently of GitHub Actions. Dependabot is 
 
 A green lab fixture is **not** proof that the target repository is green or production ready.
 Do not copy customer data, secrets, internal URLs, production dumps or proprietary files here. Do not use public publishing to evade service licensing or usage terms.
+
+## Quality Factory Lite — reusable local receipts
+
+Run a selected test profile against an exact, already available Git commit:
+
+```bash
+python3 scripts/verify.py --repo /path/to/trusted/repo --sha <40-character-commit> --profile python-unittest --trusted-source
+python3 scripts/verify.py --repo /path/to/trusted/repo --sha <40-character-commit> --profile node-test --trusted-source
+```
+
+The verifier reconstructs regular tracked blobs in a fresh temporary directory, checks each blob's Git object hash, executes an explicit test profile, and emits a JSON receipt with commit/tree SHA, test outcome, exit code and output digest. It never imports uncommitted source changes or prints raw test output. No package installation, GitHub Actions or automatic publication is performed. Existing JustYou-specific verification remains available separately.
+
+- Python profile: standard-library unittest discovery under tests/.
+- Node profile: Node 18+ built-in test runner, conventional test filenames under tests/.
+- PASS requires a successful exit and at least one executed test without skips; PARTIAL, FAIL and BLOCKED return nonzero.
+- POSIX, SHA-1 Git repositories only; symlinks and submodules are rejected. Dependencies must already be available to the selected runtime.
+- **Trusted source only.** A temporary checkout and reduced environment are not a security sandbox. The test process runs with local-user permissions and can access files and network. Run untrusted PRs only in a separate, externally enforced sandbox. Receipts are local observations, not signatures, independent attestations or proof of production readiness.
