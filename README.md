@@ -16,7 +16,7 @@ The final command emits a JSON receipt for the trusted checked-out commit. If th
 
 **Using an AI agent?** Give it the [agent instructions](AGENTS.md).
 
-Public isolated verification fixtures for Quality Factory. GitHub is storage and PR review; **no GitHub Actions required**.
+Public isolated verification fixtures for Quality Factory. The local verifier **does not require GitHub Actions**. This repository also maintains [optional public CI quality evidence](.github/workflows/quality.yml) and an [architecture and mutation pilot](.github/workflows/mutation.yml), separate from local exact-commit receipts.
 
 ## Tools
 
@@ -25,7 +25,7 @@ Run locally: `bash scripts/run_local_checks.sh`.
 Required: Python unit tests, compileall, and public-scope policy.
 Optional when installed: Ruff, Bandit, yamllint, ShellCheck, pip-audit, npm audit/lint/types/tests, detect-secrets, Zizmor. The runner reports skipped tools; skipped checks do not count as green evidence.
 
-CodeRabbit can review public PRs independently of GitHub Actions. Dependabot is not configured: the repository contains no dependency manifests or Actions workflows for it to update (see docs: "The repository must also contain a dependency manifest or lock file for each package manager"). CodeQL and other scanners may be used through their local CLIs where available, but have no active Actions workflows in this repository.
+CodeRabbit, Dependabot, GitHub code scanning and the optional CI jobs are separate evidence sources, not prerequisites for local verification. Review their actual runs and findings; do not treat the presence of an integration, a skipped check, or a green job as production assurance.
 
 ## Procedure
 
