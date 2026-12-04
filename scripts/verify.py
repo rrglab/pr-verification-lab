@@ -82,7 +82,8 @@ def command(profile, paths):
                    re.fullmatch(r"(?:test(?:[-_.].+)?|.+[.]test)[.](?:js|mjs|cjs)", PurePosixPath(p).name))
     if not tests:
         raise Blocked("NO_TEST_FILES")
-    return [node, "--test", *tests]
+    # The receipt parser expects TAP summaries, not Node's version-dependent default.
+    return [node, "--test", "--test-reporter=tap", *tests]
 
 
 def summarize(profile, log):
