@@ -1,0 +1,68 @@
+name: RRG quality evidence
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  static-quality:
+    if: github.repository_owner == 'rrglab' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: subject
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: rrglab/pr-verification-lab
+          ref: 64f6b90ddd55d94716193d58c4a9449f00b5ab50
+          path: verifier
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install explicit scanner versions
+        run: python -m pip install ruff==0.11.13 bandit==1.8.3 zizmor==1.11.0
+      - name: Produce advisory evidence
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python verifier/scripts/quality_scan.py --repo subject --output "$RUNNER_TEMP/quality.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = Path(os.environ["RUNNER_TEMP"]) / "quality.json"
+          x = json.loads(p.read_text())
+          x["event_head_sha"] = os.environ["PR_HEAD"]
+          x["repository"] = os.environ["GITHUB_REPOSITORY"]
+          x["run_id"] = os.environ["GITHUB_RUN_ID"]
+          p.write_text(json.dumps(x, indent=2) + "\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("## Advisory quality evidence\n\n")
+              f.write(f"Execution: {x['execution']}; findings: {x['findings_present']}\n\n")
+              for check in x["checks"]:
+                  f.write(f"- {check['name']}: {check['status']}\n")
+              f.write("\nCoverage and mutation are not measured by this static job.\n")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rrg-quality-evidence
+          path: ${{ runner.temp }}/quality.json
+          retention-days: 14
+          if-no-files-found: error
+  dependency-review:
+    if: github.repository_owner == 'rrglab' && github.event.repository.private == false && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48
+        with:
+          fail-on-severity: high
