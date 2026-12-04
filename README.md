@@ -1,21 +1,21 @@
-# PR Verification Lab
+# Quality Factory Lite
 
-**Tool · public source release v0.1.0.** Release commit: `c3ef9f73d3d64c1074a0dc5365d3edca30864063`. [Release](https://github.com/rrglab/pr-verification-lab/releases/tag/v0.1.0) · [One-test receipt, no API key](https://github.com/rrglab/rrglab/blob/main/VERIFY.md#quality-factory-lite--get-one-receipt).
+**Tool · [public source releases](https://github.com/rrglab/pr-verification-lab/releases).** Repository: `rrglab/pr-verification-lab` · [One-test receipt, no API key](https://github.com/rrglab/rrglab/blob/main/VERIFY.md#quality-factory-lite--get-one-receipt).
 
 ## Start here
 
 Run local tests and create commit-specific verification receipts. Requires Git, Python 3 and Bash on a POSIX system. Optional scanners are not needed. For a full `PASS` on this repository, also install Node.js 18+ on the operating system's default executable path (usually `/bin:/usr/bin` on Linux). A Node binary available only in your shell or version manager is not visible to the verifier's reduced environment.
 
+For a reproducible start, resolve the intended tag from the [public releases](https://github.com/rrglab/pr-verification-lab/releases), check out that commit, and compare `git rev-parse HEAD` with the expected full SHA before running tests. The code block below runs in that checkout and does not select a different revision.
+
 ```sh
-git clone --branch v0.1.0 https://github.com/rrglab/pr-verification-lab.git
-cd pr-verification-lab
-test "$(git rev-parse HEAD)" = c3ef9f73d3d64c1074a0dc5365d3edca30864063
+git rev-parse HEAD
 python3 -m unittest discover -s tests -v
 python3 scripts/check_public_scope.py
 python3 scripts/verify.py --repo . --sha "$(git rev-parse HEAD)" --profile python-unittest --trusted-source
 ```
 
-The final command emits a JSON receipt for the trusted checked-out commit. If the default path has no Node binary, the Node self-test is skipped and the receipt is `PARTIAL` (nonzero exit), even if the Python test command reports `OK (skipped=1)`. Do not weaken the reduced environment to obtain a pass. Run bash scripts/run_local_checks.sh for the full local scanner suite. A receipt is not an independent attestation. Never run untrusted code without an external sandbox.
+The final command emits a JSON receipt for the trusted checked-out commit. If the default path has no Node binary, the Node self-tests are skipped and the receipt is `PARTIAL` (nonzero exit), even if the Python test command reports `OK` with skips. Do not weaken the reduced environment to obtain a pass. Run bash scripts/run_local_checks.sh for the full local scanner suite. A receipt is not an independent attestation. Never run untrusted code without an external sandbox.
 
 **Using an AI agent?** Give it the [agent instructions](AGENTS.md).
 

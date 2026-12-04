@@ -114,6 +114,20 @@ test('synthetic', () => assert.equal(2+2,4));
         result = self.run_receipt(sha, profile="node-test")
         self.assertEqual(result["result"], "PASS")
         self.assertEqual(result["tests_reported"], 1)
+        self.assertEqual(result["skipped_reported"], 0)
+
+    @unittest.skipUnless(shutil.which("node", path=os.defpath), "Node not on the default path")
+    def test_node_profile_reports_partial_not_pass_when_test_skips(self):
+        sha = self.commit("tests/example.test.mjs", """
+import test from 'node:test';
+test('runs', () => {});
+test.skip('does not run', () => {});
+""")
+        result = self.run_receipt(sha, profile="node-test")
+        self.assertEqual(result["exit_code"], 0)
+        self.assertEqual(result["result"], "PARTIAL")
+        self.assertEqual(result["tests_reported"], 2)
+        self.assertEqual(result["skipped_reported"], 1)
 
 
 if __name__ == "__main__":
