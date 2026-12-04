@@ -1,0 +1,22 @@
+{
+  "schema": "rrg-architecture/v1",
+  "required_paths": [
+    "scripts/quality_scan.py",
+    "scripts/verify.py",
+    ".github/workflows/quality.yml",
+    "tests/test_quality_scan.py"
+  ],
+  "import_rules": [
+    {
+      "files": "scripts/quality_scan.py",
+      "deny_imports": [
+        "requests",
+        "httpx",
+        "socket",
+        "urllib.request",
+        "openai",
+        "anthropic"
+      ]
+    }
+  ]
+}
