@@ -1,12 +1,15 @@
 # PR Verification Lab
 
+**Tool · public source release v0.1.0.** Release commit: `c3ef9f73d3d64c1074a0dc5365d3edca30864063`. [Release](https://github.com/rrglab/pr-verification-lab/releases/tag/v0.1.0) · [One-test receipt, no API key](https://github.com/rrglab/rrglab/blob/main/VERIFY.md#quality-factory-lite--get-one-receipt).
+
 ## Start here
 
 Run local tests and create commit-specific verification receipts. Requires Git, Python 3 and Bash on a POSIX system. Optional scanners are not needed. For a full `PASS` on this repository, also install Node.js 18+ on the operating system's default executable path (usually `/bin:/usr/bin` on Linux). A Node binary available only in your shell or version manager is not visible to the verifier's reduced environment.
 
 ```sh
-git clone https://github.com/rrglab/pr-verification-lab.git
+git clone --branch v0.1.0 https://github.com/rrglab/pr-verification-lab.git
 cd pr-verification-lab
+test "$(git rev-parse HEAD)" = c3ef9f73d3d64c1074a0dc5365d3edca30864063
 python3 -m unittest discover -s tests -v
 python3 scripts/check_public_scope.py
 python3 scripts/verify.py --repo . --sha "$(git rev-parse HEAD)" --profile python-unittest --trusted-source
