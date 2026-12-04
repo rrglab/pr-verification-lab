@@ -1,6 +1,6 @@
 # Agent instructions — pr-verification-lab
 
-Run local tests and create commit-specific verification receipts. Requires Git, Python 3 and Bash on a POSIX system; optional scanners are not required for the first test.
+Run local tests and create commit-specific verification receipts. Requires Git, Python 3 and Bash on a POSIX system. For a complete `PASS`, Node.js 18+ must also be on the operating system's default executable path (usually `/bin:/usr/bin` on Linux). Optional scanners are not needed for the quick start.
 
 ## Install and verify
 
@@ -12,7 +12,7 @@ python3 scripts/check_public_scope.py
 python3 scripts/verify.py --repo . --sha "$(git rev-parse HEAD)" --profile python-unittest --trusted-source
 ```
 
-The final command emits a JSON receipt for the trusted checked-out commit. Run bash scripts/run_local_checks.sh for the full local scanner suite. A receipt is not an independent attestation. Never run untrusted code without an external sandbox.
+The final command emits a JSON receipt for the trusted checked-out commit. Without Node on the default path it returns `PARTIAL` and exits nonzero, even if unittest prints `OK (skipped=1)`. Do not loosen the reduced environment to obtain a pass. Run bash scripts/run_local_checks.sh for the full local scanner suite. A receipt is not an independent attestation. Never run untrusted code without an external sandbox.
 
 ## Execution rules
 
