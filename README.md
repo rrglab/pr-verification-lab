@@ -30,6 +30,24 @@ Optional when installed: Ruff, Bandit, yamllint, ShellCheck, pip-audit, npm audi
 
 CodeRabbit, Dependabot, GitHub code scanning and the optional CI jobs are separate evidence sources, not prerequisites for local verification. Review their actual runs and findings; do not treat the presence of an integration, a skipped check, or a green job as production assurance.
 
+## Notary — a receipt for every number
+
+`scripts/notary.py` is an Apache-2.0 adaptation of the upstream Notary skill
+(`agent_skills/notary`, upstream @ `8d0e5935981dc6f65842d5c6c734ce42f6e47c75`).
+It checks that every result number in a report has a receipt in
+`.notary/turn.json` — a file quote, logged command output, calculation, user
+statement, or explicit `N/A` — and fails closed on missing, expired or drifted
+receipts. Standard library only and offline; it writes only the explicit
+`.notary/` directory in the project being checked.
+
+```bash
+python3 scripts/notary.py check --message report.md --dir /path/to/project
+python3 tests/test_notary.py
+```
+
+The suite covers command matching, file drift, calculations, `N/A` handling,
+the exact footer exemption, and Stop-hook behavior.
+
 ## Procedure
 
 1. Confirm permission to publish every file. Use synthetic/original fixtures, not private repository mirrors.
