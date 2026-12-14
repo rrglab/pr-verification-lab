@@ -57,3 +57,6 @@ The verifier reconstructs regular tracked blobs in a fresh temporary directory, 
 - PASS requires a successful exit and at least one executed test without skips; PARTIAL, FAIL and BLOCKED return nonzero.
 - POSIX, SHA-1 Git repositories only; symlinks and submodules are rejected. Dependencies must already be available to the selected runtime.
 - **Trusted source only.** A temporary checkout and reduced environment are not a security sandbox. The test process runs with local-user permissions and can access files and network. Run untrusted PRs only in a separate, externally enforced sandbox. Receipts are local observations, not signatures, independent attestations or proof of production readiness.
+
+## Licensing (prospective)
+[RSAL 1.0](LICENSE): up to two commercial human users free; from the third a commercial license is required for RSAL-covered material. AI agents do not count. Prior Apache-2.0 grants and third-party terms remain valid. [Paid subscriptions](https://github.com/rrglab/rrglab/blob/main/COMMERCIAL-SUBSCRIPTION-POLICY.txt).
